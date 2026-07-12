@@ -1,6 +1,8 @@
-from fastapi import FastAPI,HTTPException,Query,Path
+from fastapi import FastAPI, HTTPException, Query, Path
+
 from service.products import get_all_products
-# from pathlib import Path
+from schema.product import Product
+
 
 app = FastAPI()
 
@@ -83,5 +85,7 @@ def get_product_by_id(
         status=404,
         detail=f"Product with id: {product_id} not found!",
     )
-        
-    
+       
+@app.post("/products", status_code=201)    
+def create_product(product: Product):
+    return product
