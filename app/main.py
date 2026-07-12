@@ -1,5 +1,6 @@
 from fastapi import FastAPI,HTTPException,Query
 from service.products import get_all_products
+# from pathlib import Path
 
 app = FastAPI()
 
@@ -62,3 +63,25 @@ def list_products(
         products = products[offset:offset+limit]
         
     return {"total": total, "limit": limit,"items": products}
+
+@app.get("/products/{product_id}")
+def get_product_by_id(
+    product_id: str = Path(
+                          ...,  
+                          min_length=1, 
+                          max_length=36, 
+                          description = "UUID of the products",
+                          example = "c47ea2457-c4a9-4bfg-9dd5-6464r0ebe343"
+    )
+):
+    
+    products = get_all_products()
+    for product in products:
+        if product["id"] == product_id:
+            return product
+    raise HTTPException(
+        status=404,
+        detail=f"Product with id: {product_id} not found!",
+    )
+        
+    
