@@ -1,4 +1,4 @@
-from fastapi import FastAPI,HTTPException,Query
+from fastapi import FastAPI,HTTPException,Query,Path
 from service.products import get_all_products
 # from pathlib import Path
 
