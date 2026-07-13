@@ -1,6 +1,19 @@
-from fastapi import FastAPI,HTTPException,Query,Path
-from service.products import get_all_products
-# from pathlib import Path
+from datetime import datetime
+
+from fastapi import (
+    FastAPI, 
+    HTTPException, 
+    Query, 
+    Path
+)
+from uuid import uuid4
+
+from service.products import (
+    get_all_products,
+    add_product
+)
+from schema.product import Product
+
 
 app = FastAPI()
 
@@ -83,5 +96,14 @@ def get_product_by_id(
         status=404,
         detail=f"Product with id: {product_id} not found!",
     )
-        
-    
+       
+@app.post("/products", status_code=201)    
+def create_product(product: Product):
+    product_dict = product.model_dump(mode="json")
+    product_dict["id"] = str(uuid4())
+    product_dict["created_at"] = datetime.utcnow().isoformat() + "Z"
+    try:
+        add_product(product_dict)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return product.model_dump(mode="json")
